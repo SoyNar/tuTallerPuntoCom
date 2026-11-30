@@ -1,29 +1,23 @@
-import { guardarTaller } from "../../services/talleres-service.js";
 import { recogerDatos } from "./formulario.js";
 import { mostrarMapa } from "./mapa.js";
-import { paintOptions, STATUS } from "./options.js";
-import { DAYS } from "./options.js";
-import { SERVICES } from "./options.js";
-import {
-  validateField,
-  validateGroup,
-} from "../../js/utils/GeneralValidatorForm.js";
+import { DAYS, STATUS, paintOptions } from "./options.js";
+import { cargarServiciosCatalogo } from "./catalog-services.js";
+import { activarValidaciones, limpiarValidaciones } from "./validaciones-wizard.js";
 import { clearCover, fillPreview, initPhotos } from "./preview.js";
 import { showToast } from "../../js/utils/toast-modal.js";
+import { crearTaller } from "../../services/taller-service.js";
 
 /**
  * wizard.js: lógica del modal "Agregar taller" con formulario de pasos.
  *
  * Inyecta con fetch el modal y los pasos (components/template/) y muestra
  * uno a la vez. Los pasos quedan en el DOM, así no se pierde lo escrito.
- * Mapa en mapa.js, lectura y validación de horarios en formulario.js,
- * validaciones de campos en validaciones.js, guardado en
- * services/talleres-service.js. Requiere Bootstrap JS en la página.
+ * Requiere Bootstrap JS en la página.
  */
 
 const TOTAL = 5;
 let actual = 0;
-const validadores = {}; // { indiceDePaso: [funciones validar] }
+let validadores = {}; // { indiceDePaso: [funciones validar] }
 
 const base = new URL("../", import.meta.url);
 
@@ -38,8 +32,8 @@ async function cargarPasos() {
 
   const htmls = await Promise.allSettled(
     Array.from({ length: TOTAL }, (_, i) =>
-      cargarHTML(`template/modal-content${i + 1}.html`),
-    ),
+      cargarHTML(`template/modal-content${i + 1}.html`)
+    )
   );
 
   htmls.forEach((r, i) => {
@@ -51,95 +45,30 @@ async function cargarPasos() {
         : `<p class="text-danger">No se pudo cargar el paso ${i + 1}.</p>`;
     body.appendChild(div);
   });
+
   paintOptions("diasAtencion", DAYS, {
     name: "dias",
     idPrefix: "dia",
     labelClass: "wizard-dia",
   });
-  paintOptions("serviciosTaller", SERVICES, {
-    name: "servicios",
-    idPrefix: "srv",
-    labelClass: "wizard-chip",
-  });
+
   paintOptions("estadoTaller", STATUS, {
     name: "estado",
-    idPrefix: "est",
+    idPrefix: "estado",
     labelClass: "wizard-chip",
     type: "radio",
   });
+
+  await cargarServiciosCatalogo();
+
   initPhotos();
-  activarValidaciones();
+  validadores = activarValidaciones();
   mostrarPaso(0);
-}
-
-/**
- * Engancha los validadores a los campos de cada paso (una sola vez).
- * Los índices empiezan en 0: 0 Datos, 1 Ubicación, 2 Horarios y servicios...
- */
-function activarValidaciones() {
-  validadores[0] = [
-    validateField("#tallerNombre", [
-      "required",
-      ["min", 3],
-      ["max", 20],
-      "noCode",
-    ]),
-    validateField("#tallerNit", ["required", ["digits", [9, 15]]]),
-    validateField("#tallerTelefono", ["required", "phone"]),
-    validateField("#tallerCorreo", ["required", "email"]),
-  ].filter(Boolean);
-
-  validadores[1] = [
-    validateField("#taller-direccion", [
-      "required",
-      ["min", 5],
-      ["max", 100],
-      "noCode",
-    ]),
-    validateField("#taller-ciudad", [
-      "required",
-      ["min", 4],
-      ["max", 100],
-      "noCode",
-    ]),
-  ];
-
-  validadores[2] = [
-    validateGroup("#diasAtencion", "dias", 1, "Selecciona al menos un día."),
-    validateField('[name="cierre"]', [["later", '[name="apertura"]']], {
-      later: "La hora de cierre debe ser posterior a la de apertura.",
-    }),
-    validateGroup(
-      "#serviciosTaller",
-      "servicios",
-      1,
-      "Elige al menos un servicio.",
-    ),
-  ].filter(Boolean);
-
-  validadores[3] = [
-    validateGroup("#estadoTaller", "estado", 1, "Elige al menos un estado"),
-    // validatePhoto({ required: true }),
-  ].filter(Boolean);
 }
 
 /** Ejecuta todos los validadores del paso; muestra todas las alertas a la vez. */
 function pasoEsValido(n) {
   return (validadores[n] ?? []).map((validar) => validar()).every(Boolean);
-}
-
-/** Quita alertas y bordes de validación (al cerrar tras guardar). */
-function limpiarValidaciones() {
-  document
-    .querySelectorAll("#wizardBody .alerta-validacion")
-    .forEach((a) => a.remove());
-  document
-    .querySelectorAll(
-      "#wizardBody .border-warning, #wizardBody .border-success",
-    )
-    .forEach((el) =>
-      el.classList.remove("border", "border-warning", "border-success"),
-    );
 }
 
 /**
@@ -167,22 +96,39 @@ function mostrarPaso(n) {
   if (n === 4) fillPreview();
 }
 
+/** Reinicia el formulario, fotos y validaciones al guardar con éxito. */
+function reiniciarWizard() {
+  document.getElementById("formTaller")?.reset();
+  clearCover();
+  limpiarValidaciones();
+  mostrarPaso(0);
+}
+
+/**
+ * Crea el taller con sus horarios y servicios (POST /api/talleres).
+ * Al terminar bien, avisa con el evento taller:guardado y cierra el modal.
+ */
 async function guardar() {
   const btn = document.getElementById("btnSiguiente");
   btn.disabled = true;
 
   try {
-    await guardarTaller(await recogerDatos());
-    document.dispatchEvent(new CustomEvent("taller:guardado"));
-    bootstrap.Modal.getInstance(document.getElementById("modalTaller")).hide();
-    document.getElementById("formTaller").reset();
-    clearCover();
-    limpiarValidaciones();
-    showToast("taller crear exitosamente", 'success');
-    mostrarPaso(0);
+    const { datos, foto } = await recogerDatos();
+    const taller = await crearTaller(datos, foto);
+
+    showToast("Taller registrado correctamente.", "success");
+    document.dispatchEvent(
+      new CustomEvent("taller:guardado", { detail: taller })
+    );
+
+    const modal = bootstrap.Modal.getInstance(
+      document.getElementById("modalTaller")
+    );
+    modal?.hide();
+    reiniciarWizard();
   } catch (error) {
-    console.error(error);
-    showToast("Error al eliminar un taller",'error');
+    console.error("Error al guardar taller:", error);
+    showToast(error.message, "danger");
   } finally {
     btn.disabled = false;
   }
@@ -201,17 +147,15 @@ function atras() {
 async function iniciarWizard() {
   const modalContainer = document.getElementById("modalContainer");
   if (!modalContainer) {
-    console.error("Modal  no existe aun en esta pagina");
+    console.error("El contenedor #modalContainer no existe en esta página.");
     return;
   }
-  try {
-    // Inyectar el contenedor del modal
 
+  try {
     modalContainer.innerHTML = await cargarHTML(
-      "template/modal-container.html",
+      "template/modal-container.html"
     );
 
-    // Ya existe en el DOM: enlazar todo
     document
       .getElementById("btnSiguiente")
       .addEventListener("click", siguiente);
@@ -220,7 +164,7 @@ async function iniciarWizard() {
       .getElementById("modalTaller")
       .addEventListener("show.bs.modal", cargarPasos, { once: true });
   } catch (error) {
-    console.error("Fallo al cargar el modal: ", error);
+    console.error("Fallo al cargar el modal:", error);
   }
 }
 
