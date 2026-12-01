@@ -39,6 +39,13 @@ class AgendarCitaModal extends HTMLElement {
   }
 
   async abrir(taller) {
+
+
+      if (!estaAutenticado()) {
+    window.location.href = LOGIN_URL;
+    return;
+  }
+  
   this.taller = taller;
   this.modalEl.dataset.tallerId = taller.id;
   this.querySelector("#citaTallerNombre").textContent = taller.name;

@@ -38,28 +38,29 @@ export async function request(path, { method = "GET", body, headers = {}, signal
     if (body !== undefined) {
         config.body = esFormData ? body : JSON.stringify(body);
     }
-    console.log("body enviado", body)
-    console.log("serializado", config.body)
 
     let response;
     try {
         response = await fetch(`${BASE_URL}${path}`, config);
-    } catch (networkError) {
+    } catch {
         throw new ApiError("No se pudo conectar con el servidor", 0, null);
     }
 
-    const contentType = response.headers.get("content-type") || "";
-    const data = contentType.includes("application/json")
-        ? await response.json()
-        : await response.text();
+    // Lee el cuerpo como texto y lo convierte solo si hay contenido
+    const text = await response.text();
+    let data = null;
+    if (text) {
+        try {
+            data = JSON.parse(text);
+        } catch {
+            data = text;
+        }
+    }
 
-        console.log(`${response.status} ${method} ${path}`, data);
-
-  if (!response.ok) {
-    console.error(`[${method} ${path}] ${response.status}`, data);
-    const message = buildMessage(data, response.status);
-    throw new ApiError(message, response.status, data);
-}
+    if (!response.ok) {
+        const message = buildMessage(data, response.status);
+        throw new ApiError(message, response.status, data);
+    }
 
     return data;
 }

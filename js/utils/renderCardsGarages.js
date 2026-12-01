@@ -79,14 +79,15 @@ export function renderizarTalleres(lista) {
             >
               Cotizar
             </button>
-            <button
-              type="button"
-              class="btn btn-tt-accent btn-sm w-50 fw-semibold rounded-3 py-2 btn-agendar"
-              data-taller-id="${taller.id}"
-              data-taller-nombre="${taller.name}"
-            >
-              Agendar
-            </button>
+         <button
+          type="button"
+          class="btn btn-tt-accent btn-sm w-50 fw-semibold rounded-3 py-2 btn-agendar"
+          data-habilitar-con-sesion
+          data-taller-id="${taller.id}"
+          data-taller-nombre="${escapar(taller.name)}"
+        >
+          Agendar
+        </button>
           </div>
         </div>
       </div>
