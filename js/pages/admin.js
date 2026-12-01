@@ -8,15 +8,34 @@ import { crearPaginador } from "../utils/paginator.js";
 import { filaTallerHTML, activarFallbackFotos } from "../views/filasTaller.js";
 
 const tbody = document.getElementById("filas-tabla");
+const elActivos = document.getElementById("contador-activos");
+const elPendientes = document.getElementById("contador-pendientes");
+const elSuspendidos = document.getElementById("contador-suspendidos");
 
 let talleres = [];
 
 function obtenerEstado(t) {
-  return t.status ?? t.garageStatus ?? "";
+  return String(t.status ?? t.garageStatus ?? "")
+    .trim()
+    .toUpperCase();
 }
 
 function obtenerTipo(t) {
   return t.type ?? t.vehicleType ?? "";
+}
+
+function actualizarContadores(lista) {
+  const activos = lista.filter((t) => obtenerEstado(t) === "ACTIVO").length;
+  const pendientes = lista.filter(
+    (t) => obtenerEstado(t) === "PENDIENTE",
+  ).length;
+  const suspendidos = lista.filter(
+    (t) => obtenerEstado(t) === "SUSPENDIDO",
+  ).length;
+
+  if (elActivos) elActivos.textContent = String(activos);
+  if (elPendientes) elPendientes.textContent = String(pendientes);
+  if (elSuspendidos) elSuspendidos.textContent = String(suspendidos);
 }
 
 const reglas = {
@@ -24,7 +43,7 @@ const reglas = {
     normalizar(`${t.name ?? ""} ${t.address ?? ""} ${obtenerTipo(t)}`).includes(
       normalizar(v),
     ),
-  estado: (t, v) => !v || obtenerEstado(t) === v,
+  estado: (t, v) => !v || obtenerEstado(t) === String(v).trim().toUpperCase(),
 };
 
 const paginador = crearPaginador({
@@ -55,6 +74,7 @@ function renderizarTabla() {
 async function cargar({ forzar = false } = {}) {
   const respuesta = await obtenerTalleres({ forzar });
   talleres = Array.isArray(respuesta) ? respuesta : (respuesta?.content ?? []);
+  actualizarContadores(talleres);
   renderizarTabla();
 }
 
