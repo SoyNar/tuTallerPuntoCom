@@ -72,8 +72,8 @@ export function putActualizarTaller(id, datos) {
   return put(`${BASE}/${id}`, datos);
 }
 
-export function patchEstadoTaller(id, status) {
-  return patch(`${BASE}/${id}/status`, { status });
+export function patchEstadoTaller(id, garageStatus) {
+  return patch(`${BASE}/${id}/status`, { garageStatus });
 }
 
 export function deleteTaller(id) {
