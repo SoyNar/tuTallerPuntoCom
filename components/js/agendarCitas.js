@@ -13,6 +13,7 @@ import {
   avisarErrorCita,
 } from "../../js/utils/avisos-cita.js";
 import { plantillaAgendarCita } from "./agendarCitaTemplate.js";
+import { showToast } from "../../js/utils/toast-modal.js";
     const LOGIN_URL = new URL("../../pages/login.html", import.meta.url).href;
 
 
@@ -45,7 +46,11 @@ class AgendarCitaModal extends HTMLElement {
     window.location.href = LOGIN_URL;
     return;
   }
-  
+   if(!taller.openNow){
+    showToast("taller Cerrado","warning");
+    return;
+   }
+
   this.taller = taller;
   this.modalEl.dataset.tallerId = taller.id;
   this.querySelector("#citaTallerNombre").textContent = taller.name;
@@ -187,6 +192,7 @@ class AgendarCitaModal extends HTMLElement {
     window.bootstrap.Modal.getInstance(this.modalEl)?.hide();
   });
 }
+
 
 mostrarModal() {
   window.bootstrap.Modal.getOrCreateInstance(this.modalEl).show();

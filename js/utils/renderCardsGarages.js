@@ -78,16 +78,18 @@ export function renderizarTalleres(lista) {
               onclick="window.location.href='${CONTACTO_URL}'"
             >
               Cotizar
-            </button>
-         <button
-          type="button"
-          class="btn btn-tt-accent btn-sm w-50 fw-semibold rounded-3 py-2 btn-agendar"
-          data-habilitar-con-sesion
-          data-taller-id="${taller.id}"
-          data-taller-nombre="${escapar(taller.name)}"
-        >
-          Agendar
-        </button>
+        <button
+        type="button"
+        class="btn btn-tt-accent btn-sm w-50 fw-semibold rounded-3 py-2 btn-agendar ${abierto ? "" : "btn-deshabilitado-sesion"}"
+        data-habilitar-con-sesion
+        data-abierto="${abierto ? "1" : "0"}"
+        data-taller-id="${taller.id}"
+        data-taller-nombre="${escapar(taller.name)}"
+        ${abierto ? "" : "disabled"}
+        title="${abierto ? "" : "Este taller está cerrado en este momento"}"
+      >
+        Agendar
+      </button>
           </div>
         </div>
       </div>
