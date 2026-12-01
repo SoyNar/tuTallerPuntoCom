@@ -31,9 +31,36 @@ function formatearServicios(services) {
     .join(", ");
 }
 
-function accionesHTML(_t) {
-  // Pendiente de conectar con PATCH /api/workshops/{id}/status y DELETE /api/workshops/{id}
-  return "";
+function accionesHTML(t) {
+  const estadoActual = t.status ?? t.garageStatus ?? "PENDIENTE";
+  const id = escapar(String(t.id));
+  const nombre = escapar(t.name ?? "");
+
+  const btnActivar =
+    estadoActual !== "ACTIVO"
+      ? `<button type="button" class="btn btn-sm btn-outline-success me-1"
+                 data-accion="estado" data-id="${id}" data-estado="ACTIVO"
+                 title="Aprobar / Activar taller">
+           <i class="bi bi-check-lg"></i>
+         </button>`
+      : "";
+
+  const btnSuspender =
+    estadoActual !== "SUSPENDIDO"
+      ? `<button type="button" class="btn btn-sm btn-outline-warning me-1"
+                 data-accion="estado" data-id="${id}" data-estado="SUSPENDIDO"
+                 title="Suspender taller">
+           <i class="bi bi-pause-circle"></i>
+         </button>`
+      : "";
+
+  const btnEliminar = `<button type="button" class="btn btn-sm btn-outline-danger"
+                               data-accion="eliminar" data-id="${id}" data-nombre="${nombre}"
+                               title="Eliminar taller">
+                         <i class="bi bi-trash"></i>
+                       </button>`;
+
+  return `${btnActivar}${btnSuspender}${btnEliminar}`;
 }
 
 export function filaTallerHTML(t) {
