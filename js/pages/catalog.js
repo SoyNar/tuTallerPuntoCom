@@ -18,7 +18,11 @@ async function resolverTiposUsuario() {
   if (!estaAutenticado()) return;
   try {
     const vehiculos = await obtenerMisVehiculos();
-    tiposUsuario = new Set(vehiculos.map((v) => v.typeVehicle));
+    tiposUsuario = new Set(
+      (Array.isArray(vehiculos) ? vehiculos : [])
+        .map((v) => v.typeVehicle)
+        .filter(Boolean),
+    );
   } catch (error) {
     console.error("No se pudieron cargar los vehículos:", error);
   }
@@ -36,36 +40,48 @@ const paginator = crearPaginador({
   alCambiar: () => {
     paginaActual = paginator.paginaActual();
     cargarPagina();
-    contenedorTalleres.scrollIntoView({ behavior: "smooth", block: "start" });
+    contenedorTalleres?.scrollIntoView({ behavior: "smooth", block: "start" });
   },
 });
 
 async function cargarPagina() {
   mostrarCargando("Cargando Talleres...");
   try {
+    const textoLimpio = filtroTexto.trim();
     const data = await getPaginaTalleres({
       page: paginaActual,
       size: POR_PAGINA,
       status: "ACTIVO",
+      ...(textoLimpio ? { q: textoLimpio } : {}),
     });
 
-    // Filtra por tipo de vehículo del usuario y por texto, sobre la página recibida
-    visiblesActuales = data.content.filter(
+    const items = Array.isArray(data) ? data : (data?.content ?? []);
+
+    // Filtra por tipo de vehículo del usuario y, si el backend no filtra por texto, por texto
+    visiblesActuales = items.filter(
       (t) =>
         atiendeAlUsuario(t) &&
-        normalizar(`${t.name} ${t.address} ${t.city} ${t.typeVehicle}`).includes(
-          normalizar(filtroTexto),
-        ),
+        (!textoLimpio ||
+          normalizar(
+            `${t.name ?? ""} ${t.address ?? ""} ${t.city ?? ""} ${t.typeVehicle ?? ""}`,
+          ).includes(normalizar(textoLimpio))),
     );
 
     renderizarTalleres(visiblesActuales);
+
+    const totalPaginas = data?.totalPages ?? data?.totalPage ?? 1;
+    const totalElementos = data?.totalElements ?? visiblesActuales.length;
+    const paginaServidor = data?.page ?? data?.number ?? paginaActual;
+
     paginator.actualizar({
-      pagina: data.page,
-      totalPaginas: data.totalPage,
-      totalElementos: data.totalElements,
+      pagina: paginaServidor,
+      totalPaginas,
+      totalElementos,
     });
   } catch (error) {
     console.error("Error al obtener los talleres:", error);
+    visiblesActuales = [];
+    renderizarTalleres([]);
   } finally {
     ocultarCargando();
   }
@@ -81,7 +97,7 @@ const filtros = crearFiltros({
   },
 });
 
-contenedorTalleres.addEventListener("click", (e) => {
+contenedorTalleres?.addEventListener("click", (e) => {
   const btnAgendar = e.target.closest(".btn-agendar");
   if (!btnAgendar) return;
 
@@ -93,5 +109,5 @@ contenedorTalleres.addEventListener("click", (e) => {
 
 document.addEventListener("DOMContentLoaded", async () => {
   await resolverTiposUsuario();
-  cargarPagina();
+  await cargarPagina();
 });
