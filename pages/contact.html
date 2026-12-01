@@ -26,7 +26,6 @@
     <link rel="stylesheet" href="../css/main.css" />
 
     <!-- Scripts propios de la página contacto -->
-    <!-- <script type="module" src="../js/pages/contact.js"></script> -->
   </head>
 
   <body>
@@ -125,106 +124,54 @@
               >
                 <h2 class="fw-bold mb-4 h4">Envíanos un mensaje</h2>
 
-                <form
-                  id="form-contacto"
-                  action="https://formspree.io/f/xnpjlvla"
-                  method="POST"
-                >
-                  <div class="row g-3">
-                    <!-- Nombre completo -->
-                    <div class="col-12 col-md-6">
-                      <label
-                        for="campo-nombre"
-                        class="form-label small fw-semibold text-secondary"
-                        >Nombre completo</label
-                      >
-                      <input
-                        type="text"
-                        class="form-control py-2 rounded-3"
-                        id="campo-nombre"
-                        placeholder="Tu nombre"
-                        name="nombre"
-                      />
-                    </div>
+               <form id="form-contacto">
+  <div class="row g-3">
+    <!-- Nombre -->
+    <div class="col-12 col-md-6">
+      <label for="campo-nombre" class="form-label small fw-semibold text-secondary">Nombre completo</label>
+      <input type="text" class="form-control py-2 rounded-3" id="campo-nombre"
+             name="name" placeholder="Tu nombre" required>
+    </div>
 
-                    <!-- Correo electrónico -->
-                    <div class="col-12 col-md-6">
-                      <label
-                        for="campo-email"
-                        class="form-label small fw-semibold text-secondary"
-                        >Correo electrónico</label
-                      >
-                      <input
-                        type="email"
-                        class="form-control py-2 rounded-3"
-                        id="campo-email"
-                        placeholder="ejemplo@correo.com"
-                        name="email"
-                      />
-                    </div>
+    <!-- Correo -->
+    <div class="col-12 col-md-6">
+      <label for="campo-email" class="form-label small fw-semibold text-secondary">Correo electrónico</label>
+      <input type="email" class="form-control py-2 rounded-3" id="campo-email"
+             name="email" placeholder="ejemplo@correo.com" required>
+    </div>
 
-                    <!-- Asunto -->
-                    <div class="col-12 col-md-6">
-                      <label
-                        for="campo-asunto"
-                        class="form-label small fw-semibold text-secondary"
-                        >Asunto</label
-                      >
-                     <select class="form-select py-2 rounded-3 text-muted" id="campo-asunto" name="asunto">
-                      <option value="" selected disabled>Selecciona un asunto</option>
-                      <option value="cotizacion">Cotización</option>
-                      <option value="soporte">Soporte técnico</option>
-                      <option value="otro">Otro</option>
-                    </select>
-                    </div>
+    <!-- Asunto (texto libre) -->
+    <div class="col-12 col-md-6">
+      <label for="campo-asunto" class="form-label small fw-semibold text-secondary">Asunto</label>
+      <input type="text" class="form-control py-2 rounded-3" id="campo-asunto"
+             name="subject" placeholder="Escribe el asunto" maxlength="120" required>
+    </div>
 
-                    <!-- Teléfono -->
-                    <div class="col-12 col-md-6">
-                      <label
-                        for="campo-telefono"
-                        class="form-label small fw-semibold text-secondary"
-                        >Teléfono</label
-                      >
-                      <input
-                        type="tel"
-                        class="form-control py-2 rounded-3"
-                        id="campo-telefono"
-                        placeholder="+57 301 000 0000"
-                        name="telefono"
-                      />
-                    </div>
+    <!-- Teléfono (opcional) -->
+    <div class="col-12 col-md-6">
+      <label for="campo-telefono" class="form-label small fw-semibold text-secondary">Teléfono</label>
+      <input type="tel" class="form-control py-2 rounded-3" id="campo-telefono"
+             name="phone" placeholder="+57 301 000 0000">
+    </div>
 
-                    <!-- Mensaje -->
-                    <div class="col-12">
-                      <label
-                        for="campo-mensaje"
-                        class="form-label small fw-semibold text-secondary"
-                        >Mensaje</label
-                      >
-                      <textarea
-                        class="form-control rounded-3"
-                        id="campo-mensaje"
-                        rows="4"
-                        placeholder="Escribe tu mensaje..."
-                        name="mensaje"
-                      ></textarea>
-                      <p class="text-body-secondary mt-2 mb-0">
-                        <span id="caracteres" class="fw-bold">1000</span>
-                        caracteres restantes.
-                      </p>
-                    </div>
+    <!-- Mensaje -->
+    <div class="col-12">
+      <label for="campo-mensaje" class="form-label small fw-semibold text-secondary">Mensaje</label>
+      <textarea class="form-control rounded-3" id="campo-mensaje" rows="4"
+                name="message" placeholder="Escribe tu mensaje..." maxlength="1000" required></textarea>
+      <p class="text-body-secondary mt-2 mb-0">
+        <span id="caracteres" class="fw-bold">1000</span> caracteres restantes.
+      </p>
+    </div>
 
-                    <!-- Botón enviar -->
-                    <div class="col-12 mt-4">
-                      <button
-                        type="submit"
-                        class="btn text-white rounded-3 px-4 py-2 fw-semibold d-none"
-                      >
-                        Enviar mensaje
-                      </button>
-                    </div>
-                  </div>
-                </form>
+    <!-- Botón -->
+    <div class="col-12 mt-4">
+      <button type="submit" class="btn text-white rounded-3 px-4 py-2 fw-semibold d-none">
+        Enviar mensaje
+      </button>
+    </div>
+  </div>
+</form>
               </div>
             </div>
           </div>

@@ -26,3 +26,15 @@ export function activarVisibilidadSesion(raiz = document) {
   window.addEventListener(EVENTO_SESION, actualizar);
   return () => window.removeEventListener(EVENTO_SESION, actualizar);
 }
+
+/** Deshabilita los elementos marcados si no hay sesión, sin ocultarlos. */
+export function aplicarHabilitacionSesion(raiz = document) {
+  const logueado = estaAutenticado();
+
+  raiz.querySelectorAll("[data-habilitar-con-sesion]").forEach((el) => {
+    el.disabled = !logueado;
+    el.classList.toggle("btn-deshabilitado-sesion", !logueado);
+    el.title = logueado ? "" : "Inicia sesión para agendar una cita";
+    el.setAttribute("aria-disabled", String(!logueado));
+  });
+}

@@ -4,3 +4,18 @@
 @import "../css/navbar.css";
 @import "../css/theme.css";
 @import "../css/toast.css";
+
+.btn.btn-deshabilitado-sesion,
+.btn.btn-deshabilitado-sesion:disabled {
+  opacity: 0.5 !important;
+  cursor: not-allowed !important;
+  filter: grayscale(0.6);
+}
+
+/* Para que el botón acentuado también se vea gris */
+.btn.btn-tt-accent.btn-deshabilitado-sesion,
+.btn.btn-tt-accent.btn-deshabilitado-sesion:disabled {
+  background-color: #94a3b8 !important;
+  border-color: #94a3b8 !important;
+  color: #ffffff !important;
+}
