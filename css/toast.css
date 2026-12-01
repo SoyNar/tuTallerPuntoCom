@@ -12,6 +12,9 @@
 }
 .toast-tutaller.toast-success { --toast-color: var(--color-success-toast); }
 .toast-tutaller.toast-error   { --toast-color: var(--color-error); }
+.toast-tutaller.toast-warning {
+    --toast-color: var(--color-error);
+}
 
 .toast-icon {
 	flex-shrink: 0;

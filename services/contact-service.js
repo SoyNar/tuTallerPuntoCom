@@ -6,6 +6,8 @@ import { ContactRequest } from "../js/models/contact.js";
 import { solicitudContacto } from "../js/api/citas-api.js";
 import { ApiError } from "../js/api/http.js";
 
+
+
 const form = document.getElementById("form-contacto");
 const boton = form.querySelector('button[type="submit"]');
 const campos = form.querySelectorAll("input[name], textarea[name]");

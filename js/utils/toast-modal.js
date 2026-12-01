@@ -25,6 +25,7 @@ export function showToast(message, type = "success", titulo) {
   const styles = {
     success: { className: "toast-success", icon: "bi-check-circle-fill", title: "Listo" },
     error: { className: "toast-error", icon: "bi-exclamation-octagon-fill", title: "Algo salió mal" },
+    warning: { className: "toast-warning", icon: "bi-exclamation-triangle-fill", title: "Atención" },
   };
   const { className, icon, title } = styles[type] ?? styles.success;
   const delay = 4000;
