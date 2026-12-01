@@ -7,10 +7,20 @@ const tbody = document.getElementById("filas-tabla");
 
 let talleres = [];
 
+function obtenerEstado(t) {
+  return t.status ?? t.garageStatus ?? "";
+}
+
+function obtenerTipo(t) {
+  return t.type ?? t.vehicleType ?? "";
+}
+
 const reglas = {
   texto: (t, v) =>
-    normalizar(`${t.name} ${t.address} ${t.type}`).includes(normalizar(v)),
-  estado: (t, v) => t.status === v,
+    normalizar(`${t.name ?? ""} ${t.address ?? ""} ${obtenerTipo(t)}`).includes(
+      normalizar(v),
+    ),
+  estado: (t, v) => !v || obtenerEstado(t) === v,
 };
 
 const paginador = crearPaginador({
@@ -39,7 +49,8 @@ function renderizarTabla() {
 }
 
 async function cargar() {
-  talleres = await obtenerTalleres();
+  const respuesta = await obtenerTalleres();
+  talleres = Array.isArray(respuesta) ? respuesta : (respuesta?.content ?? []);
   renderizarTabla();
 }
 
