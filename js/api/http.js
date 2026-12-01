@@ -1,4 +1,5 @@
 import { BASE_URL } from "./config.js";
+import { cerrarSesion } from "../../services/auth-service.js"; 
 
 export class ApiError extends Error {
   constructor(message, status, data) {
@@ -9,21 +10,33 @@ export class ApiError extends Error {
   }
 }
 
+const MENSAJES_POR_ESTADO = {
+  400: "Datos inválidos",
+  401: "Tu sesión expiró o no tienes acceso",
+  403: "No tienes permiso para esta acción",
+  404: "No se encontró lo que buscabas",
+  500: "Error en el servidor",
+};
+
 function buildMessage(data, status) {
-  if (data?.errores) {
+  if (data?.errores && Object.keys(data.errores).length) {
     return Object.entries(data.errores)
       .map(([campo, msg]) => `${campo}: ${msg}`)
       .join("\n");
   }
-  return data?.message || `Error ${status}`;
+  if (typeof data === "string" && data.trim()) return data;
+  if (typeof data?.message === "string" && data.message.trim()) return data.message;
+  return MENSAJES_POR_ESTADO[status] ?? `Error ${status}`;
 }
 
 export async function request(
   path,
-  { method = "GET", body, headers = {}, signal } = {},
+  { method = "GET", body, headers = {}, signal, sinRedireccion = false } = {},
 ) {
   const esFormData = body instanceof FormData;
   const token = localStorage.getItem("token");
+  const habiaSesion = Boolean(token);
+  const enLogin = window.location.pathname.endsWith("/login.html");
 
   const config = {
     method,
@@ -48,7 +61,6 @@ export async function request(
     throw new ApiError("No se pudo conectar con el servidor", 0, null);
   }
 
-  // Lee el cuerpo como texto y lo convierte solo si hay contenido
   const text = await response.text();
   let data = null;
   if (text) {
@@ -60,8 +72,11 @@ export async function request(
   }
 
   if (!response.ok) {
-    const message = buildMessage(data, response.status);
-    throw new ApiError(message, response.status, data);
+    if (response.status === 401 && !sinRedireccion && habiaSesion && !enLogin) {
+      cerrarSesion();
+      window.location.href = "/pages/login.html?motivo=expirada";
+    }
+    throw new ApiError(buildMessage(data, response.status), response.status, data);
   }
 
   return data;

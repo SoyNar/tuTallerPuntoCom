@@ -9,3 +9,18 @@ export function registerUser(data) {
 export function loginBackend(data) {
     return post(`${AUTH_ENDPOINT}/login`, data);
 }
+
+
+let cerrando = false;
+
+export function cerrarSesion(motivo = "") {
+  if (cerrando) return;
+  cerrando = true;
+  localStorage.removeItem("token");
+  localStorage.removeItem("rol");
+  window.dispatchEvent(new Event("sesion:cambio"));
+  const destino = motivo
+    ? `/pages/login.html?motivo=${encodeURIComponent(motivo)}`
+    : "/pages/login.html";
+  window.location.href = destino;
+}

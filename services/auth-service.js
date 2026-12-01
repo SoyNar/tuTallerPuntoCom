@@ -65,6 +65,10 @@ export function obtenerSesion() {
   }
 }
 
+export function obtenerRol() {
+  return obtenerUsuario()?.role ?? null;
+}
+
 export const obtenerUsuario = () => obtenerSesion()?.usuario ?? null;
 export const estaAutenticado = () => obtenerSesion() !== null;
 export const obtenerToken = () => localStorage.getItem(KEY_TOKEN);
