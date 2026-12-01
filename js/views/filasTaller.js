@@ -16,23 +16,58 @@ function fotoSrc(image) {
 }
 
 function miniaturaHTML(t) {
-  const src = fotoSrc(t.image);
+  const src = fotoSrc(t.image ?? t.photoUrl);
   return src
     ? `<img src="${escapar(src)}" alt="" class="w-100 h-100 object-fit-cover" data-foto>`
     : ICONO_TALLER;
 }
 
+function formatearServicios(services) {
+  if (!Array.isArray(services)) return "";
+  return services
+    .filter((s) => s && (s.active === undefined || s.active === true))
+    .map((s) => (typeof s === "string" ? s : s.name))
+    .filter(Boolean)
+    .join(", ");
+}
+
 function accionesHTML(t) {
-  // Solo lectura por ahora: el backend todavía no expone editar ni eliminar
-  return "";
+  const estadoActual = t.status ?? t.garageStatus ?? "PENDIENTE";
+  const id = escapar(String(t.id));
+  const nombre = escapar(t.name ?? "");
+
+  const btnActivar =
+    estadoActual !== "ACTIVO"
+      ? `<button type="button" class="btn btn-sm btn-outline-success me-1"
+                 data-accion="estado" data-id="${id}" data-estado="ACTIVO"
+                 title="Aprobar / Activar taller">
+           <i class="bi bi-check-lg"></i>
+         </button>`
+      : "";
+
+  const btnSuspender =
+    estadoActual !== "SUSPENDIDO"
+      ? `<button type="button" class="btn btn-sm btn-outline-warning me-1"
+                 data-accion="estado" data-id="${id}" data-estado="SUSPENDIDO"
+                 title="Suspender taller">
+           <i class="bi bi-pause-circle"></i>
+         </button>`
+      : "";
+
+  const btnEliminar = `<button type="button" class="btn btn-sm btn-outline-danger"
+                               data-accion="eliminar" data-id="${id}" data-nombre="${nombre}"
+                               title="Eliminar taller">
+                         <i class="bi bi-trash"></i>
+                       </button>`;
+
+  return `${btnActivar}${btnSuspender}${btnEliminar}`;
 }
 
 export function filaTallerHTML(t) {
-  const estado = ESTADOS[t.garageStatus] ?? ESTADOS.PENDIENTE;
-  const servicios = (t.services ?? [])
-    .filter((s) => s.active)
-    .map((s) => s.name)
-    .join(", ");
+  const estadoClave = t.status ?? t.garageStatus ?? "PENDIENTE";
+  const estado = ESTADOS[estadoClave] ?? ESTADOS.PENDIENTE;
+  const tipoVehiculo = t.type ?? t.vehicleType ?? "";
+  const servicios = formatearServicios(t.services);
 
   return `
     <tr>
@@ -48,8 +83,8 @@ export function filaTallerHTML(t) {
           </div>
         </div>
       </td>
-      <td class="text-secondary">${escapar(t.address)}</td>
-      <td class="text-secondary">${escapar(t.type ?? "") || "—"}</td>
+      <td class="text-secondary">${escapar(t.address ?? "")}</td>
+      <td class="text-secondary">${escapar(tipoVehiculo) || "—"}</td>
       <td class="text-secondary">${escapar(servicios) || "—"}</td>
       <td>
         <span class="badge ${estado.clase} bg-opacity-25 rounded-pill px-3 py-2 fw-medium">${estado.texto}</span>
