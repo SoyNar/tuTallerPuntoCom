@@ -27,10 +27,8 @@
       href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
     />
     <link rel="stylesheet" href="../css/main.css" />
-    <link rel="stylesheet" href="../css/admin.css">
-
-    <link rel="stylesheet" href="../css/wizard.css">
-    
+    <link rel="stylesheet" href="../css/admin.css" />
+    <link rel="stylesheet" href="../css/wizard.css" />
   </head>
 
   <body>
@@ -53,7 +51,6 @@
             >
               + Agregar taller
             </button>
-            <!-- <a class="btn btn-lg btn-tt-accent px-4 rounded-3">+ Agregar taller</a> -->
           </div>
         </div>
       </header>
@@ -61,41 +58,36 @@
       <!-- ============ ESTADISTICAS ============ -->
       <section class="page-section">
         <div class="container">
-          <div class="row gap-2">
-            <div class="col">
-              <div class="card" style="width: 18rem">
+          <div class="row g-3">
+            <div class="col-12 col-md-4">
+              <div class="card h-100">
                 <div class="card-body">
                   <div class="decorador-activos"></div>
-                  <h3 class="card-titlec fw-bold">123</h3>
+                  <h3 class="card-titlec fw-bold" id="contador-activos">0</h3>
                   <h6 class="card-subtitle mb-2 text-muted">Activos</h6>
                 </div>
               </div>
             </div>
-            <div class="col">
-              <div class="card" style="width: 18rem">
+            <div class="col-12 col-md-4">
+              <div class="card h-100">
                 <div class="card-body">
                   <div class="decorador-pendientes"></div>
-                  <h3 class="card-titlec fw-bold">7</h3>
+                  <h3 class="card-titlec fw-bold" id="contador-pendientes">
+                    0
+                  </h3>
                   <h6 class="card-subtitle mb-2 text-muted">
                     Pendientes de verificar
                   </h6>
                 </div>
               </div>
             </div>
-            <div class="col">
-              <div class="card" style="width: 18rem">
-                <div class="card-body">
-                  <div class="decorador-agenda"></div>
-                  <h3 class="card-titlec fw-bold">342</h3>
-                  <h6 class="card-subtitle mb-2 text-muted">Citas hoy</h6>
-                </div>
-              </div>
-            </div>
-            <div class="col">
-              <div class="card" style="width: 18rem">
+            <div class="col-12 col-md-4">
+              <div class="card h-100">
                 <div class="card-body">
                   <div class="decorador-naranja"></div>
-                  <h3 class="card-titlec fw-bold">3</h3>
+                  <h3 class="card-titlec fw-bold" id="contador-suspendidos">
+                    0
+                  </h3>
                   <h6 class="card-subtitle mb-2 text-muted">Suspendidos</h6>
                 </div>
               </div>
@@ -125,9 +117,9 @@
           <div class="col-12 col-md-4 col-lg-3">
             <select class="form-select" id="filtro-estado" data-filtro="estado">
               <option value="" selected>Todos los estados</option>
-              <option value="activo">Activo</option>
-              <option value="pendiente">Pendiente</option>
-              <option value="suspendido">Suspendido</option>
+              <option value="ACTIVO">Activo</option>
+              <option value="PENDIENTE">Pendiente</option>
+              <option value="SUSPENDIDO">Suspendido</option>
             </select>
           </div>
         </div>
@@ -173,7 +165,6 @@
     <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
     <script type="module" src="../js/pages/admin.js"></script>
     <script type="module" src="../js/components.js"></script>
-   
     <script type="module" src="../components/js/wizard.js"></script>
   </body>
 </html>

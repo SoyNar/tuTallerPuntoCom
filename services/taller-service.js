@@ -1,7 +1,9 @@
 import {
   getPaginaTalleres,
+  getPaginaTalleresAdmin,
   createTaller,
   putActualizarTaller,
+  patchEstadoTaller,
   deleteTaller,
 } from "../js/api/taller.api.js";
 
@@ -12,9 +14,9 @@ export function obtenerTalleres({ forzar = false } = {}) {
   if (talleres && !forzar) return Promise.resolve(talleres);
 
   if (!pendiente) {
-    pendiente = getPaginaTalleres({ page: 0, size: 1000 })
+    pendiente = getPaginaTalleresAdmin({ page: 0, size: 1000 })
       .then((data) => {
-        talleres = data.content;
+        talleres = Array.isArray(data) ? data : (data?.content ?? []);
         return talleres;
       })
       .finally(() => {
@@ -39,6 +41,12 @@ export async function crearTaller(datos, archivoFoto = null) {
 export async function actualizarTaller(id, datos) {
   const resultado = await putActualizarTaller(id, datos);
   cambioRealizado("actualizado", resultado);
+  return resultado;
+}
+
+export async function cambiarEstadoTaller(id, status) {
+  const resultado = await patchEstadoTaller(id, status);
+  cambioRealizado("estado", resultado);
   return resultado;
 }
 
