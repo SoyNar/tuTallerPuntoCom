@@ -83,3 +83,15 @@ export function crearChip(texto, alElegir) {
   chip.addEventListener("click", () => alElegir(texto));
   return chip;
 }
+
+export function mostrarAvisoChispa(boton, texto = "¡Hola! Soy Chispa. Si tienes dudas, pregúntame 😊") {
+  const aviso = document.createElement("div");
+  aviso.className = "tt-chispa-aviso";
+  aviso.textContent = texto;
+  boton.after(aviso);
+
+  // se oculta solo a los 8 segundos o al hacer clic
+  const cerrar = () => aviso.remove();
+  aviso.addEventListener("click", cerrar);
+  setTimeout(cerrar, 8000);
+}
