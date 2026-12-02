@@ -65,23 +65,25 @@ async function enviar(pregunta) {
       enviar(pregunta);
     });
 
-    document.body.append(boton, panel);
-const autenticado = estaAutenticado();
-const clave = autenticado ? "chispa-saludo-auth" : "chispa-saludo-anon";
-const ruta = location.pathname.replace(/\/$/, "");
-const sugerenciaPagina = SUGERENCIAS_POR_PAGINA[ruta];
+     document.body.append(boton, panel);
 
-if (sugerenciaPagina) {
-  setTimeout(() => {
-    mostrarAvisoChispa(boton, sugerenciaPagina.texto);
-  }, 2500);
-} else if (!sessionStorage.getItem(clave)) {
-  setTimeout(() => {
-    const texto = autenticado
-      ? "¡Hola de nuevo! ¿Quieres revisar tus citas?"
-      : "¡Hola! Soy Chispa. Si tienes dudas, pregúntame 😊";
-    mostrarAvisoChispa(boton, texto);
-    sessionStorage.setItem(clave, "1");
-  }, 1500);
-}
+    const autenticado = estaAutenticado();
+    const clave = autenticado ? "chispa-saludo-auth" : "chispa-saludo-anon";
+    const ruta = location.pathname.replace(/\/$/, "");
+    const sugerenciaPagina = SUGERENCIAS_POR_PAGINA[ruta];
+
+    if (sugerenciaPagina) {
+      setTimeout(() => {
+        mostrarAvisoChispa(boton, sugerenciaPagina.texto);
+      }, 2500);
+    } else if (!sessionStorage.getItem(clave)) {
+      setTimeout(() => {
+        const texto = autenticado
+          ? "¡Hola de nuevo! ¿Quieres revisar tus citas?"
+          : "¡Hola! Soy Chispa. Si tienes dudas, pregúntame 😊";
+        mostrarAvisoChispa(boton, texto);
+        sessionStorage.setItem(clave, "1");
+      }, 1500);
+    }
+  
   }

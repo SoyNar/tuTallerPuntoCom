@@ -54,7 +54,7 @@ export function cerrarSesion() {
   localStorage.removeItem(KEY_TOKEN);
   sessionStorage.removeItem("chispa-saludo-auth");
     window.dispatchEvent(new CustomEvent(EVENTO_SESION));
-  window.location.href = "/pages/login.html";
+    window.location.href = new URL("../pages/login.html", import.meta.url).href;
 }
 
 /** Devuelve la sesión si es válida, o null. */
