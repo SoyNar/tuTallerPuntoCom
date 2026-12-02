@@ -31,38 +31,25 @@ function formatearServicios(services) {
     .join(", ");
 }
 
-function accionesHTML(t) {
-  const estadoActual = t.status ?? t.garageStatus ?? "PENDIENTE";
-  const id = escapar(String(t.id));
-  const nombre = escapar(t.name ?? "");
+function accionesHTML(taller) {
+  const estado = String(taller.status ?? taller.garageStatus ?? "")
+    .trim()
+    .toUpperCase();
+  const id = escapar(taller.id);
+  const nombre = escapar(taller.name ?? `Taller #${taller.id}`);
 
   const btnActivar =
-    estadoActual !== "ACTIVO"
-      ? `<button type="button" class="btn btn-sm btn-outline-success me-1"
-                 data-accion="estado" data-id="${id}" data-estado="ACTIVO"
-                 title="Aprobar / Activar taller">
-           <i class="bi bi-check-lg"></i>
-         </button>`
+    estado !== "ACTIVO"
+      ? `<button type="button" class="btn btn-sm btn-outline-success" title="Activar taller" aria-label="Activar taller" data-accion="estado" data-estado="ACTIVO" data-id="${id}" data-nombre="${nombre}"><i class="bi bi-check-lg"></i></button>`
       : "";
 
-  const btnSuspender =
-    estadoActual !== "SUSPENDIDO"
-      ? `<button type="button" class="btn btn-sm btn-outline-warning me-1"
-                 data-accion="estado" data-id="${id}" data-estado="SUSPENDIDO"
-                 title="Suspender taller">
-           <i class="bi bi-pause-circle"></i>
-         </button>`
+  const btnEliminar =
+    estado !== "SUSPENDIDO"
+      ? `<button type="button" class="btn btn-sm btn-outline-danger" title="Suspender / eliminar taller" aria-label="Suspender / eliminar taller" data-accion="eliminar" data-id="${id}" data-nombre="${nombre}"><i class="bi bi-trash"></i></button>`
       : "";
 
-  const btnEliminar = `<button type="button" class="btn btn-sm btn-outline-danger"
-                               data-accion="eliminar" data-id="${id}" data-nombre="${nombre}"
-                               title="Eliminar taller">
-                         <i class="bi bi-trash"></i>
-                       </button>`;
-
-  return `${btnActivar}${btnSuspender}${btnEliminar}`;
+  return `<div class="d-flex justify-content-end gap-1">${btnActivar}${btnEliminar}</div>`;
 }
-
 export function filaTallerHTML(t) {
   const estadoClave = t.status ?? t.garageStatus ?? "PENDIENTE";
   const estado = ESTADOS[estadoClave] ?? ESTADOS.PENDIENTE;

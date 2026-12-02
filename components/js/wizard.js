@@ -18,6 +18,7 @@ import { crearTaller } from "../../services/taller-service.js";
 const TOTAL = 5;
 let actual = 0;
 let validadores = {}; // { indiceDePaso: [funciones validar] }
+let iniciado = false;
 
 const base = new URL("../", import.meta.url);
 
@@ -108,6 +109,13 @@ function reiniciarWizard() {
  * Crea el taller con sus horarios y servicios (POST /api/talleres).
  * Al terminar bien, avisa con el evento taller:guardado y cierra el modal.
  */
+function limpiarBackdrop() {
+  document.querySelectorAll(".modal-backdrop").forEach((el) => el.remove());
+  document.body.classList.remove("modal-open");
+  document.body.style.removeProperty("overflow");
+  document.body.style.removeProperty("padding-right");
+}
+
 async function guardar() {
   const btn = document.getElementById("btnSiguiente");
   btn.disabled = true;
@@ -116,23 +124,24 @@ async function guardar() {
     const { datos, foto } = await recogerDatos();
     const taller = await crearTaller(datos, foto);
 
-    showToast("Taller registrado correctamente.", "success");
-    document.dispatchEvent(
-      new CustomEvent("taller:guardado", { detail: taller })
-    );
+    const modalEl = document.getElementById("modalTaller");
+    modalEl.addEventListener("hidden.bs.modal", () => {
+      reiniciarWizard();
+      document.dispatchEvent(new CustomEvent("taller:guardado", { detail: taller }));
+    }, { once: true });
 
-    const modal = bootstrap.Modal.getInstance(
-      document.getElementById("modalTaller")
-    );
-    modal?.hide();
-    reiniciarWizard();
+    const instancia = bootstrap.Modal.getOrCreateInstance(modalEl);
+    instancia.hide();
+    setTimeout(limpiarBackdrop, 500);
+
+    showToast("Taller registrado correctamente.", "success");
   } catch (error) {
     console.error("Error al guardar taller:", error);
     showToast(error.message, "danger");
   } finally {
     btn.disabled = false;
   }
-}
+} 
 
 async function siguiente() {
   if (!pasoEsValido(actual)) return;
@@ -145,6 +154,7 @@ function atras() {
 }
 
 async function iniciarWizard() {
+  if (iniciado) return;
   const modalContainer = document.getElementById("modalContainer");
   if (!modalContainer) {
     console.error("El contenedor #modalContainer no existe en esta página.");
@@ -152,17 +162,15 @@ async function iniciarWizard() {
   }
 
   try {
-    modalContainer.innerHTML = await cargarHTML(
-      "template/modal-container.html"
-    );
+    modalContainer.innerHTML = await cargarHTML("template/modal-container.html");
 
-    document
-      .getElementById("btnSiguiente")
-      .addEventListener("click", siguiente);
+    document.getElementById("btnSiguiente").addEventListener("click", siguiente);
     document.getElementById("btnAtras").addEventListener("click", atras);
     document
       .getElementById("modalTaller")
       .addEventListener("show.bs.modal", cargarPasos, { once: true });
+
+    iniciado = true;
   } catch (error) {
     console.error("Fallo al cargar el modal:", error);
   }

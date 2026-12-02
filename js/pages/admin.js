@@ -6,6 +6,8 @@ import {
 import { crearFiltros, filtrarLista, normalizar } from "../utils/filtros.js";
 import { crearPaginador } from "../utils/paginator.js";
 import { filaTallerHTML, activarFallbackFotos } from "../views/filasTaller.js";
+import { showToast } from "../utils/toast-modal.js";
+import { confirmar } from "../../components/js/confirm-modal.js";
 
 const tbody = document.getElementById("filas-tabla");
 const elActivos = document.getElementById("contador-activos");
@@ -86,9 +88,20 @@ tbody.addEventListener("click", async (e) => {
   if (!id) return;
 
   if (accion === "eliminar") {
-    const confirmado = window.confirm(
-      `¿Seguro que deseas eliminar el taller "${nombre || id}"? Esta acción no se puede deshacer.`,
-    );
+    const taller = talleres.find((t) => String(t.id) === String(id));
+    const confirmado = await confirmar({
+      titulo: "Eliminar taller",
+      mensaje: "¿Seguro que deseas suspender este taller?",
+      detalles: [
+        { etiqueta: "Taller", valor: nombre || taller?.name || `#${id}` },
+        ...(taller?.address
+          ? [{ etiqueta: "Ubicación", valor: taller.address }]
+          : []),
+      ],
+      textoAceptar: "Suspender",
+      textoCancelar: "Cancelar",
+      variante: "danger",
+    });
     if (!confirmado) return;
   }
 
@@ -96,15 +109,29 @@ tbody.addEventListener("click", async (e) => {
   try {
     if (accion === "estado" && estado) {
       await cambiarEstadoTaller(id, estado);
+      showToast(
+        `El taller "${nombre || `#${id}`}" fue activado correctamente.`,
+        "success",
+        "Estado actualizado",
+      );
     } else if (accion === "eliminar") {
       await eliminarTaller(id);
+      showToast(
+        `El taller "${nombre || `#${id}`}" fue suspendido correctamente.`,
+        "success",
+        "Taller suspendido",
+      );
     }
   } catch (error) {
     console.error(
       `Error al ejecutar acción "${accion}" en taller ${id}:`,
       error,
     );
-    alert(error?.message || "No se pudo completar la acción.");
+    showToast(
+      error?.message || "No se pudo completar la acción.",
+      "error",
+      "Error de operación",
+    );
     btn.disabled = false;
   }
 });
