@@ -1,5 +1,5 @@
 
-const FOTO_DEFECTO = "../assets/img/chispa-mascota-3.png";
+const FOTO_DEFECTO = new URL("../../assets/img/chispa-mascota-3.png", import.meta.url).href;
 const CONTACTO_URL = new URL("../../pages/contact.html", import.meta.url).href;
 
 // Mismo orden que Date.getDay() (0 = domingo)
@@ -47,14 +47,15 @@ export function renderizarTalleres(lista) {
     col.innerHTML = `
       <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
         <div class="border-bottom" style="height: 160px; background-color: #e2e8f0">
-          <img
-            src="${foto}"
-            alt="${escapar(taller.name)}"
-            loading="lazy"
-            decoding="async"
-            class="w-100 h-100"
-            style="object-fit: cover"
-          />
+         <img
+          src="${foto}"
+          alt="${escapar(taller.name)}"
+          loading="lazy"
+          decoding="async"
+          class="w-100 h-100"
+          style="object-fit: cover"
+          onerror="this.onerror=null; this.src='${FOTO_DEFECTO}';"
+        />
         </div>
 
         <div class="card-body p-3">
@@ -71,26 +72,27 @@ export function renderizarTalleres(lista) {
           <div class="d-flex flex-wrap gap-1 mb-3">
             ${badgesServicios}
           </div>
-          <div class="d-flex gap-2">
-            <button
-              type="button"
-              class="btn btn-outline-secondary btn-sm w-50 fw-semibold rounded-3 py-2"
-              onclick="window.location.href='${CONTACTO_URL}'"
-            >
-              Cotizar
-        <button
-        type="button"
-        class="btn btn-tt-accent btn-sm w-50 fw-semibold rounded-3 py-2 btn-agendar ${abierto ? "" : "btn-deshabilitado-sesion"}"
-        data-habilitar-con-sesion
-        data-abierto="${abierto ? "1" : "0"}"
-        data-taller-id="${taller.id}"
-        data-taller-nombre="${escapar(taller.name)}"
-        ${abierto ? "" : "disabled"}
-        title="${abierto ? "" : "Este taller está cerrado en este momento"}"
-      >
-        Agendar
-      </button>
-          </div>
+         <div class="d-flex gap-2">
+  <button
+    type="button"
+    class="btn btn-outline-secondary btn-sm w-50 fw-semibold rounded-3 py-2"
+    onclick="window.location.href='${CONTACTO_URL}'"
+  >
+    Cotizar
+  </button>
+  <button
+    type="button"
+    class="btn btn-tt-accent btn-sm w-50 fw-semibold rounded-3 py-2 btn-agendar ${abierto ? "" : "btn-deshabilitado-sesion"}"
+    data-habilitar-con-sesion
+    data-abierto="${abierto ? "1" : "0"}"
+    data-taller-id="${taller.id}"
+    data-taller-nombre="${escapar(taller.name)}"
+    ${abierto ? "" : "disabled"}
+    title="${abierto ? "" : "Este taller está cerrado en este momento"}"
+  >
+    Agendar
+  </button>
+</div>
         </div>
       </div>
     `;
