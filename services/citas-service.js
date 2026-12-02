@@ -1,8 +1,13 @@
-import { agendarCita } from "../js/api/citas-api.js";
+import {
+  agendarCita,
+  obtenerMisCitas,
+  contarMisCitas,
+  cancelarCitaApi,
+  reprogramarCitaApi,
+} from "../js/api/citas-api.js";
+import { ApiError } from "../js/api/http.js";
+import { estaAutenticado } from "./auth-service.js";
 
-const KEY = "citas";
-const ESTADO_CONFIRMADA = "confirmada";
-const ESTADO_CANCELADA = "cancelada";
 const EVENTO_CAMBIO = "citas:modificadas";
 
 /** Avisa a quien escuche (la navbar) que las citas cambiaron. */
@@ -12,27 +17,48 @@ function notificarCambio(tipo, cita) {
   );
 }
 
-/** Guarda el arreglo completo. Devuelve true/false según si se pudo. */
-function persistir(citas) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(citas));
-    return true;
-  } catch (e) {
-    console.error("No se pudo guardar en localStorage", e);
-    return false;
-  }
+/**
+ * Mensaje del backend si es un error de negocio (4xx), por ejemplo
+ * "Solo se puede cancelar o reprogramar con más de 24 horas de anticipación".
+ * Para errores de red, del servidor o de sesión (401, cuyo cuerpo trae el
+ * texto por defecto de Spring) devuelve null (se usa el mensaje genérico).
+ */
+function motivoDeError(e) {
+  return e instanceof ApiError && e.status >= 400 && e.status < 500 && e.status !== 401
+    ? e.message
+    : null;
 }
 
 /**
- * Devuelve todas las citas (cualquier estado). Siempre un arreglo:
- * [] si no hay citas o si lo guardado está dañado.
+ * Convierte el AppointmentResponseDTO del backend al formato que usan
+ * el modal y renderCitas.
+ * @returns {Cita}
+ */
+function aCita(dto) {
+  return {
+    id: dto.id,
+    taller_id: dto.garageId,
+    taller_nombre: dto.garageName,
+    servicio_id: dto.serviceId,
+    servicio_nombre: dto.serviceName,
+    vehiculo_id: dto.vehicleId,
+    vehiculo_placa: dto.vehiclePlate,
+    fecha: dto.date,
+    hora: dto.hour?.slice(0, 5), // "08:00:00" -> "08:00", igual que el <select>
+    estado: dto.status?.toLowerCase(),
+  };
+}
+
+/**
+ * Devuelve todas las citas del usuario (cualquier estado). Siempre un arreglo:
+ * [] si no hay sesión o si el backend falla.
  */
 export async function obtenerCitas() {
+  if (!estaAutenticado()) return [];
   try {
-    const citas = JSON.parse(localStorage.getItem(KEY)) ?? [];
-    return Array.isArray(citas) ? citas : [];
-  } catch (e) {
-    console.error("Error al obtener las citas", e);
+    const pagina = await obtenerMisCitas();
+    return (pagina?.content ?? []).map(aCita);
+  } catch {
     return [];
   }
 }
@@ -55,54 +81,54 @@ export async function guardarCita(data) {
     const nueva = await agendarCita(data);
     notificarCambio("creada", nueva);
     return nueva;
-  } catch (error) {
-    console.error("No se pudo agendar la cita:", error);
+  } catch {
     return null;
   }
 }
 
 /**
- * Reprograma una cita: cambia SOLO fecha y hora. El estado sigue "confirmada".
+ * Reprograma una cita: cambia SOLO fecha y hora.
  * @param {number|string} id
- * @param {{fecha: string, hora: string}} nuevo
- * @returns {Promise<Object|null>} la cita actualizada, o null si no existe,
- *   está cancelada o no se pudo guardar
+ * @param {{fecha: string, hora: string}} nuevo  hora en formato HH:mm
+ * @returns {Promise<ResultadoCita>} { ok: true, cita } o { ok: false, motivo }
+ *   (motivo es el mensaje del backend, o null si fue un error de red/servidor)
  */
 export async function reprogramarCita(id, { fecha, hora } = {}) {
-  if (!fecha || !hora) return null;
+  if (!fecha || !hora) return { ok: false, motivo: null };
 
-  const citas = await obtenerCitas();
-  const cita = citas.find((c) => c.id === Number(id));
-  if (!cita || cita.estado === ESTADO_CANCELADA) return null;
-
-  cita.fecha = fecha;
-  cita.hora = hora;
-  cita.reprogramada = true;
-  if (!persistir(citas)) return null;
-
-  notificarCambio("reprogramada", cita);
-  return cita;
+  try {
+    const dto = await reprogramarCitaApi(id, { date: fecha, hour: `${hora}:00` });
+    const cita = aCita(dto);
+    notificarCambio("reprogramada", cita);
+    return { ok: true, cita };
+  } catch (e) {
+    return { ok: false, motivo: motivoDeError(e) };
+  }
 }
 
 /**
  * Cancela una cita: cambia el estado a "cancelada" (no la borra).
- * @returns {Promise<Object|null>} la cita actualizada, o null si no existe
- *   o no se pudo guardar
+ * @returns {Promise<ResultadoCita>} { ok: true, cita } o { ok: false, motivo }
+ *   (motivo es el mensaje del backend, o null si fue un error de red/servidor)
  */
 export async function cancelarCita(id) {
-  const citas = await obtenerCitas();
-  const cita = citas.find((c) => c.id === Number(id));
-  if (!cita) return null;
-
-  cita.estado = ESTADO_CANCELADA;
-  if (!persistir(citas)) return null;
-
-  notificarCambio("cancelada", cita);
-  return cita;
+  try {
+    const dto = await cancelarCitaApi(id);
+    const cita = aCita(dto);
+    notificarCambio("cancelada", cita);
+    return { ok: true, cita };
+  } catch (e) {
+    return { ok: false, motivo: motivoDeError(e) };
+  }
 }
 
-/** Cantidad de citas confirmadas (el contador de la navbar). */
+/** Cantidad de citas activas (el contador de la navbar). */
 export async function contarCitasActivas() {
-  const citas = await obtenerCitas();
-  return citas.filter((c) => c.estado === ESTADO_CONFIRMADA).length;
+  if (!estaAutenticado()) return 0;
+  try {
+    const { count } = await contarMisCitas();
+    return count ?? 0;
+  } catch {
+    return 0;
+  }
 }

@@ -82,9 +82,9 @@ class MisCitasModal extends HTMLElement {
 
       if (! confirmado ) return;
 
-      const cita = await cancelarCita(enlace.dataset.id);
-      if (!cita) {
-        avisarErrorCancelarCita();
+      const resultado = await cancelarCita(enlace.dataset.id);
+      if (!resultado.ok) {
+        avisarErrorCancelarCita(resultado.motivo);
         return;
       }
       avisarCitaCancelada();
@@ -108,9 +108,9 @@ class MisCitasModal extends HTMLElement {
 
       if (! confirmado ) return;
 
-      const cita = await reprogramarCita(enlace.dataset.id, nuevo);
-      if (!cita) {
-        avisarErrorReprogramarCita();
+      const resultado = await reprogramarCita(enlace.dataset.id, nuevo);
+      if (!resultado.ok) {
+        avisarErrorReprogramarCita(resultado.motivo);
         return;
       }
       avisarCitaReprogramada();
@@ -157,7 +157,6 @@ class MisCitasModal extends HTMLElement {
     const citas = await citasOrdenadas();
     const citasConfirmadas = citas.filter(cita => cita.estado === 'confirmada');
     const citasCanceladas = citas.filter(cita => cita.estado === 'cancelada');
-
     renderizarCitas(citas, "pills-todas");
     renderizarCitas(citasConfirmadas, "pills-conf");
     renderizarCitas(citasCanceladas, "pills-cancel");
