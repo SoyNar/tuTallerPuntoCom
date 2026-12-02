@@ -52,7 +52,9 @@ export async function login({ correo, clave }) {
 export function cerrarSesion() {
   localStorage.removeItem(KEY_SESION);
   localStorage.removeItem(KEY_TOKEN);
-  window.dispatchEvent(new CustomEvent(EVENTO_SESION));
+  sessionStorage.removeItem("chispa-saludo-auth");
+    window.dispatchEvent(new CustomEvent(EVENTO_SESION));
+  window.location.href = "/pages/login.html";
 }
 
 /** Devuelve la sesión si es válida, o null. */
@@ -63,6 +65,10 @@ export function obtenerSesion() {
   } catch {
     return null;
   }
+}
+
+export function obtenerRol() {
+  return obtenerUsuario()?.role ?? null;
 }
 
 export const obtenerUsuario = () => obtenerSesion()?.usuario ?? null;

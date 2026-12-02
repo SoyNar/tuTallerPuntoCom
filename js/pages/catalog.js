@@ -47,7 +47,7 @@ async function inicializarOpcionesFiltros() {
 
   if (servicioSelect) {
     try {
-      const resp = await get("/api/services");
+      const resp = await get("/services");
       const servicios = Array.isArray(resp) ? resp : (resp?.content ?? []);
       const opcionesServicios = servicios
         .filter((s) => s && (s.active === undefined || s.active === true))
