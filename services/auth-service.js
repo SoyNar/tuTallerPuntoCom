@@ -53,6 +53,7 @@ export function cerrarSesion() {
   localStorage.removeItem(KEY_SESION);
   localStorage.removeItem(KEY_TOKEN);
   window.dispatchEvent(new CustomEvent(EVENTO_SESION));
+  window.location.href = "../index.html";
 }
 
 /** Devuelve la sesión si es válida, o null. */

@@ -2,8 +2,9 @@ import { SALUDO, FALLBACK, SUGERENCIAS_INICIALES } from "./config.js";
 import { responder } from "./respuestas.js";
 import { crearControlAyuda } from "./ayuda.js";
 import { responderConAI } from "../../../js/api/ai.js";
+import { estaAutenticado } from "../../../services/auth-service.js";
 import {
-  crearBoton, crearPanel, animarMascota, addMensaje,
+  crearBoton,mostrarAvisoChispa, crearPanel, animarMascota, addMensaje,
   mostrarEscribiendo, mostrarSeguimiento, crearChip,
 } from "./ui.js";
 
@@ -71,4 +72,13 @@ async function enviar(pregunta) {
   });
 
   document.body.append(boton, panel);
+  if (!sessionStorage.getItem("chispa-saludo")) {
+    setTimeout(() => {
+      const texto = estaAutenticado()
+        ? "¡Hola de nuevo! ¿Quieres revisar tus citas?"
+        : "¡Hola! Soy Chispa. Si tienes dudas, pregúntame 😊";
+      mostrarAvisoChispa(boton, texto);
+      sessionStorage.setItem("chispa-saludo", "1");
+    }, 1500);
+  }
 }
