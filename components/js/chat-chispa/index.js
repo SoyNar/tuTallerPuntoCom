@@ -1,12 +1,11 @@
-  import { SALUDO, FALLBACK, SUGERENCIAS_INICIALES } from "./config.js";
-  import { responder } from "./respuestas.js";
-  import { crearControlAyuda } from "./ayuda.js";
+  import { SALUDO, SUGERENCIAS_INICIALES,SUGERENCIAS_POR_PAGINA } from "./config.js";
   import { responderConAI } from "../../../js/api/ai.js";
   import { estaAutenticado } from "../../../services/auth-service.js";
   import {
     crearBoton,mostrarAvisoChispa, crearPanel, animarMascota, addMensaje,
     mostrarEscribiendo, mostrarSeguimiento, crearChip,
   } from "./ui.js";
+  let fallos = 0;
 
   export function iniciarMascotaChat() {
     const boton = crearBoton();
@@ -15,31 +14,26 @@
     const sugerencias = panel.querySelector(".tt-chat-sugerencias");
     const form = panel.querySelector("form");
     const input = panel.querySelector("input");
-    const ayuda = crearControlAyuda();
     let saludado = false;
 
-    function ofrecerAyuda() {
-      ayuda.marcarAyudaOfrecida();
-      animarMascota(boton, "tt-saluda");
-      addMensaje(
-        mensajes,
-        "Parece que no logro entender lo que necesitas. ¿Quieres que te ayude a comunicarte con el equipo?",
-      );
+
+async function enviar(pregunta) {
+  addMensaje(mensajes, pregunta, "usuario");
+  const escribiendo = mostrarEscribiendo(mensajes);
+  try {
+    const texto = await responderConAI(pregunta);
+    fallos = 0;
+    addMensaje(mensajes, texto);
+  } catch (err) {
+    fallos++;
+    addMensaje(mensajes, err.message);
+    if (fallos >= 2) {
       mostrarSeguimiento(mensajes, ["Quiero hablar con soporte"], enviar);
     }
-
-  async function enviar(pregunta) {
-    addMensaje(mensajes, pregunta, "usuario");
-    const escribiendo = mostrarEscribiendo(mensajes);
-    try {
-      const texto = await responderConAI(pregunta);
-      addMensaje(mensajes, texto);
-    } catch (err) {
-      addMensaje(mensajes, err.message);
-    } finally {
-      escribiendo.remove();
-    }
+  } finally {
+    escribiendo.remove();
   }
+}
 
     SUGERENCIAS_INICIALES.forEach((texto) => {
       sugerencias.appendChild(crearChip(texto, enviar));
@@ -72,10 +66,16 @@
     });
 
     document.body.append(boton, panel);
-  const autenticado = estaAutenticado();
+const autenticado = estaAutenticado();
 const clave = autenticado ? "chispa-saludo-auth" : "chispa-saludo-anon";
+const ruta = location.pathname.replace(/\/$/, "");
+const sugerenciaPagina = SUGERENCIAS_POR_PAGINA[ruta];
 
-if (!sessionStorage.getItem(clave)) {
+if (sugerenciaPagina) {
+  setTimeout(() => {
+    mostrarAvisoChispa(boton, sugerenciaPagina.texto);
+  }, 2500);
+} else if (!sessionStorage.getItem(clave)) {
   setTimeout(() => {
     const texto = autenticado
       ? "¡Hola de nuevo! ¿Quieres revisar tus citas?"
