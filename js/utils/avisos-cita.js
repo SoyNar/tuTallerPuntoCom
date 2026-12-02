@@ -28,16 +28,17 @@ export const avisarCitaReprogramada = () =>
     "Cita reprogramada",
   );
 
-export const avisarErrorReprogramarCita = () =>
+// `motivo` es el mensaje del backend; si no llega, se usa el genérico.
+export const avisarErrorReprogramarCita = (motivo) =>
   showToast(
-    "Inténtalo de nuevo en unos minutos.",
+    motivo ?? "Inténtalo de nuevo en unos minutos.",
     "error",
     "No pudimos reprogramar la cita",
   );
 
-export const avisarErrorCancelarCita = () =>
+export const avisarErrorCancelarCita = (motivo) =>
   showToast(
-    "Inténtalo de nuevo en unos minutos.",
+    motivo ?? "Inténtalo de nuevo en unos minutos.",
     "error",
-    "No pudimos agendar la cita",
+    "No pudimos cancelar la cita",
   );
