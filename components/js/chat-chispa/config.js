@@ -7,15 +7,15 @@ export const SALUDO = "¡Hola! Soy Chispa. Puedo ayudarte con citas, cotizacione
 export const SUGERENCIAS_INICIALES = ["¿Cómo agendo?", "¿Cómo cotizo?", "¿Qué significa Cerrado?"];
 
 export const SUGERENCIAS_POR_PAGINA = {
-  "/pages/catalog.html": {
+  catalog: {
     texto: "Aquí puedes ver talleres, sus servicios y su ubicación. ¿Quieres que te explique cómo cotizar o agendar?",
     chips: ["¿Cómo cotizo?", "¿Cómo agendo?", "¿Qué significa Cerrado?"],
   },
-  "/pages/contact.html": {
+  contact: {
     texto: "Si tienes una duda que no puedo resolver, escríbenos desde este formulario. También puedo ayudarte con citas o cotizaciones.",
     chips: ["¿Cómo cotizo?", "¿Cómo agendo?"],
   },
-  "/pages/login.html": {
+  login: {
     texto: "¿Tienes problemas para iniciar sesión?",
     chips: ["¿Cómo inicio sesión?", "¿Cómo me registro?"],
   },

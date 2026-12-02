@@ -65,12 +65,12 @@ async function enviar(pregunta) {
       enviar(pregunta);
     });
 
-     document.body.append(boton, panel);
+        document.body.append(boton, panel);
 
     const autenticado = estaAutenticado();
     const clave = autenticado ? "chispa-saludo-auth" : "chispa-saludo-anon";
-    const ruta = location.pathname.replace(/\/$/, "");
-    const sugerenciaPagina = SUGERENCIAS_POR_PAGINA[ruta];
+    const nombre = location.pathname.split("/").pop().replace(".html", "");
+    const sugerenciaPagina = SUGERENCIAS_POR_PAGINA[nombre];
 
     if (sugerenciaPagina) {
       setTimeout(() => {
