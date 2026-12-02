@@ -1,6 +1,7 @@
 import { SALUDO, FALLBACK, SUGERENCIAS_INICIALES } from "./config.js";
 import { responder } from "./respuestas.js";
 import { crearControlAyuda } from "./ayuda.js";
+import { responderConAI } from "../../../js/api/ai.js";
 import {
   crearBoton, crearPanel, animarMascota, addMensaje,
   mostrarEscribiendo, mostrarSeguimiento, crearChip,
@@ -26,21 +27,18 @@ export function iniciarMascotaChat() {
     mostrarSeguimiento(mensajes, ["Quiero hablar con soporte"], enviar);
   }
 
-  function enviar(pregunta) {
-    addMensaje(mensajes, pregunta, "usuario");
-    const escribiendo = mostrarEscribiendo(mensajes);
-    const r = responder(pregunta);
-    const { repetida } = ayuda.registrar(pregunta, Boolean(r));
-    const retraso = 700 + Math.min(r?.texto.length ?? FALLBACK.length, 200) * 8;
-
-    setTimeout(() => {
-      escribiendo.remove();
-      addMensaje(mensajes, r?.texto ?? FALLBACK, "bot", r?.accion);
-      mostrarSeguimiento(mensajes, r?.seguimiento, enviar);
-
-      if (ayuda.debeOfrecerAyuda(Boolean(r), repetida)) ofrecerAyuda();
-    }, retraso);
+async function enviar(pregunta) {
+  addMensaje(mensajes, pregunta, "usuario");
+  const escribiendo = mostrarEscribiendo(mensajes);
+  try {
+    const texto = await responderConAI(pregunta);
+    addMensaje(mensajes, texto);
+  } catch (err) {
+    addMensaje(mensajes, err.message);
+  } finally {
+    escribiendo.remove();
   }
+}
 
   SUGERENCIAS_INICIALES.forEach((texto) => {
     sugerencias.appendChild(crearChip(texto, enviar));
