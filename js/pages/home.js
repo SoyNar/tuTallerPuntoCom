@@ -13,7 +13,7 @@ async function cargarTalleres() {
   try {
     const data = await getPaginaTalleres({ page: 0, size: 3 });
     talleres = Array.isArray(data) ? data : (data?.content ?? []);
-    console.log("Talleres obtenidos:", talleres);
+    // console.log("Talleres obtenidos:", talleres);
     renderizarTalleres(talleres);
   } catch (error) {
     console.error("Error al obtener los talleres:", error.status, error.message);
